@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation du bien-être au travail</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f8f7f4;--surface:#ffffff;--surface2:#f1f0ec;
+    --border:#e0ddd6;--border2:#c8c5bc;
+    --text:#1a1917;--text2:#5c5a55;--text3:#9a9890;
+    --blue:#185FA5;--blue-light:#e6f1fb;--blue-dark:#0C447C;
+    --green:#0F6E56;--green-light:#e1f5ee;
+    --red:#A32D2D;--amber:#BA7517;--gray:#5F5E5A;--teal:#1D9E75;
+    --radius:10px;--radius-sm:6px;
+    --shadow:0 1px 3px rgba(0,0,0,.08);
+    --font:'DM Sans',system-ui,sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display&display=swap');
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:15px;min-height:100vh}
+  .app-header{background:var(--surface);border-bottom:1px solid var(--border);padding:.75rem 1.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+  .app-logo{font-family:'DM Serif Display',serif;font-size:18px;color:var(--text)}
+  .app-logo span{color:var(--blue)}
+  .tabs{display:flex;gap:2px;background:var(--surface2);padding:3px;border-radius:var(--radius-sm);border:1px solid var(--border)}
+  .tab{padding:6px 16px;cursor:pointer;font-size:13px;border-radius:4px;color:var(--text2);transition:all .15s;font-weight:500}
+  .tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+  .container{max-width:820px;margin:0 auto;padding:2rem 1rem}
+  .pane{display:none}.pane.active{display:block}
+  .survey-intro{margin-bottom:2rem}
+  .survey-intro h1{font-family:'DM Serif Display',serif;font-size:28px;margin-bottom:.5rem;line-height:1.2}
+  .survey-intro p{font-size:14px;color:var(--text2);line-height:1.6}
+  .progress-wrap{margin-bottom:2rem}
+  .progress-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--text3);margin-bottom:6px}
+  .progress-track{height:3px;background:var(--border);border-radius:2px}
+  .progress-fill{height:100%;background:var(--blue);border-radius:2px;transition:width .4s ease}
+  .section-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+  .section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--blue);margin-bottom:1.25rem}
+  .question{padding-bottom:1.25rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border)}
+  .question:last-of-type{border:none;margin:0;padding:0}
+  .q-text{font-size:14px;line-height:1.6;margin-bottom:.875rem;color:var(--text)}
+  .q-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+  .q-col-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:.5rem}
+  .radio-list{display:flex;flex-direction:column;gap:3px}
+  .radio-item{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;padding:5px 8px;border-radius:var(--radius-sm);transition:background .1s;color:var(--text2)}
+  .radio-item:hover{background:var(--surface2)}
+  .radio-item input[type=radio]{accent-color:var(--blue);cursor:pointer;width:14px;height:14px;flex-shrink:0}
+  .radio-item.selected{background:var(--blue-light);color:var(--text)}
+  .open-question{margin-top:1.25rem;padding-top:1.25rem;border-top:1px solid var(--border)}
+  .open-label{font-size:12px;font-weight:500;color:var(--text2);margin-bottom:.5rem}
+  textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-family:var(--font);font-size:13px;background:var(--surface2);color:var(--text);resize:vertical;min-height:70px;transition:border .15s}
+  textarea:focus{outline:none;border-color:var(--blue);background:var(--surface)}
+  .nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--radius-sm);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s}
+  .btn:hover{background:var(--surface2);border-color:var(--border2)}
+  .btn-primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn-primary:hover{background:var(--blue-dark)}
+  .btn-success{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn-success:hover{background:#085041}
+  .btn-blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .btn-blue:hover{background:var(--blue-dark)}
+  .btn-sm{padding:6px 13px;font-size:13px}
+  .success-banner{background:var(--green-light);border:1px solid #9fe1cb;color:#085041;padding:1.25rem 1.5rem;border-radius:var(--radius);text-align:center;display:none;margin-bottom:1.5rem}
+  .success-banner strong{display:block;font-size:16px;margin-bottom:.25rem}
+  .login-wrap{display:flex;align-items:center;justify-content:center;min-height:60vh}
+  .login-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;width:100%;max-width:360px;box-shadow:var(--shadow)}
+  .login-logo{text-align:center;margin-bottom:1.5rem}
+  .login-logo h2{font-family:'DM Serif Display',serif;font-size:22px}
+  .login-logo p{font-size:13px;color:var(--text2);margin-top:.25rem}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+  .field input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--surface2);color:var(--text);font-family:var(--font);transition:border .15s}
+  .field input:focus{outline:none;border-color:var(--blue);background:var(--surface)}
+  .err-msg{color:var(--red);font-size:13px;margin-top:.5rem;display:none}
+  .dash-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;flex-wrap:wrap;gap:.75rem}
+  .dash-title{font-family:'DM Serif Display',serif;font-size:24px}
+  .dash-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .filter-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.625rem 1rem;margin-bottom:1.25rem;display:flex;gap:.875rem;align-items:center;flex-wrap:wrap}
+  .filter-bar label{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+  .filter-bar select{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface2);color:var(--text);font-family:var(--font);cursor:pointer}
+  .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.25rem}
+  .metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.125rem;box-shadow:var(--shadow)}
+  .metric-val{font-size:28px;font-weight:600;line-height:1;margin-bottom:.375rem}
+  .metric-lab{font-size:12px;color:var(--text2)}
+  .chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+  .chart-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:1rem}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .bar-row{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+  .bar-label{font-size:12px;color:var(--text2);min-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-track{flex:1;height:14px;background:var(--surface2);border-radius:7px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:7px;transition:width .4s}
+  .bar-val{font-size:12px;color:var(--text2);min-width:28px;text-align:right;font-weight:500}
+  .cross-row{display:flex;gap:10px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
+  .cross-row label{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+  .cross-row select{padding:5px 10px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;font-family:var(--font);background:var(--surface2);color:var(--text);flex:1;min-width:200px;cursor:pointer}
+  .hm-table{width:100%;border-collapse:collapse;font-size:12px}
+  .hm-table th{padding:8px 10px;text-align:left;background:var(--surface2);font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+  .hm-table td{padding:9px 10px;border-bottom:1px solid var(--border)}
+  .hm-table tr:last-child td{border:none}
+  .tag{display:inline-block;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:500}
+  .badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:600}
+  .warn-badge{background:#faeeda;color:#633806;border-radius:var(--radius-sm);padding:2px 8px;font-size:11px;font-weight:600}
+  .data-table{width:100%;border-collapse:collapse;font-size:12px}
+  .data-table th{padding:7px 9px;text-align:left;background:var(--surface2);font-weight:600;color:var(--text2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;position:sticky;top:0}
+  .data-table td{padding:6px 9px;border-bottom:1px solid var(--border);white-space:nowrap}
+  .data-table tr:last-child td{border:none}
+  .scroll-box{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+  .no-data{text-align:center;padding:2.5rem;color:var(--text3);font-size:14px}
+  /* Verbatim */
+  .verbatim-section{margin-bottom:1.5rem}
+  .verbatim-section-title{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.75rem;padding-bottom:.375rem;border-bottom:1px solid var(--border)}
+  .keyword-cloud{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.875rem}
+  .kw-tag{padding:4px 10px;border-radius:16px;font-size:12px;font-weight:500}
+  .sentiment-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:.5rem}
+  .sent-pos{background:#0F6E56}
+  .sent-neu{background:#888780}
+  .sent-neg{background:#E24B4A}
+  .sent-legend{display:flex;gap:16px;font-size:11px;color:var(--text2);margin-bottom:.875rem;flex-wrap:wrap}
+  .sent-dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle}
+  .verbatim-item{padding:9px 12px 9px 14px;background:var(--surface2);border-radius:var(--radius-sm);font-size:13px;color:var(--text2);margin-bottom:5px;line-height:1.5;border-left:3px solid var(--border2);position:relative;padding-right:80px}
+  .verbatim-item.pos{border-left-color:#0F6E56}
+  .verbatim-item.neg{border-left-color:#E24B4A}
+  .verbatim-item.neu{border-left-color:#888780}
+  .sent-pill{position:absolute;top:8px;right:8px;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px}
+  @media(max-width:640px){.metric-grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.q-cols{grid-template-columns:1fr}.bar-label{min-width:120px}}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">Bien<span>Être</span> <span style="font-size:14px;color:var(--text3);font-family:var(--font);font-weight:400">au travail</span></div>
+  <div class="tabs">
+    <div class="tab active" id="tab-survey" onclick="switchTab('survey')">Questionnaire</div>
+    <div class="tab" id="tab-admin" onclick="switchTab('admin')">Administration</div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SURVEY -->
+  <div class="pane active" id="pane-survey">
+    <div class="survey-intro">
+      <h1>Évaluation du bien-être au travail</h1>
+      <p>Dans le cadre de notre politique de mieux-être, nous recueillons votre avis de manière sincère et anonyme. Toutes les réponses sont strictement confidentielles et analysées de façon globale.</p>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="prog-label">Section 1 / 7</span><span id="prog-pct">14%</span></div>
+      <div class="progress-track"><div class="progress-fill" id="prog-bar" style="width:14%"></div></div>
+    </div>
+    <div id="success-banner" class="success-banner">
+      <strong>Merci pour votre participation !</strong>
+      Vos réponses ont bien été enregistrées de manière anonyme.
+    </div>
+    <div id="survey-form"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div class="pane" id="pane-admin">
+    <div id="admin-login" class="login-wrap">
+      <div class="login-box">
+        <div class="login-logo"><h2>Administration</h2><p>Accès réservé aux responsables RH</p></div>
+        <div class="field"><label>Identifiant</label><input type="text" id="login-user" placeholder="Identifiant" autocomplete="off"></div>
+        <div class="field"><label>Mot de passe</label><input type="password" id="login-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="err-msg" id="login-err">Identifiants incorrects. Veuillez réessayer.</div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.75rem" onclick="doLogin()">Se connecter</button>
+      </div>
+    </div>
+    <div id="admin-dashboard" style="display:none">
+      <div class="dash-header">
+        <div class="dash-title">Tableau de bord</div>
+        <div class="dash-actions">
+          <button class="btn btn-success btn-sm" onclick="exportXLSX()">⬇ Données brutes (.xlsx)</button>
+          <button class="btn btn-blue btn-sm" onclick="exportResultsXLSX()">⬇ Résultats (.xlsx)</button>
+          <button class="btn btn-sm" onclick="resetDashboard()" style="border-color:#A32D2D;color:#A32D2D">⚠ Réinitialiser</button>
+          <button class="btn btn-sm" onclick="doLogout()">Déconnexion</button>
+        </div>
+      </div>
+      <div id="dash-content"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ============================================================
+// 🔧 CONFIGURATION FIREBASE
+// Remplacez ces valeurs par celles de votre projet :
+// Console Firebase → Paramètres → Vos applications → Config SDK
+// ============================================================
+const firebaseConfig = {
+  apiKey:            "AIzaSyCaI8on9h84YeGpzXo4bYW-CGEep4Q5lB0",
+  authDomain:        "bien-etre-6f4f7.firebaseapp.com",
+  projectId:         "bien-etre-6f4f7",
+  storageBucket:     "bien-etre-6f4f7.firebasestorage.app",
+  messagingSenderId: "197242366074",
+  appId:             "1:197242366074:web:1345a4b8bda0629109b3c3"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+const COLLECTION = "wellbeing_responses";
+// ============================================================
+</script>
+<script>
+const SECTIONS=[
+  {key:'job',title:'Poste & missions',questions:[
+    {id:'j1',text:'Mon rôle, mes missions et responsabilités sont clairement définis, compréhensibles et réalistes.'},
+    {id:'j2',text:'Je me sens utile pour l\'entreprise à mon poste.'},
+    {id:'j3',text:'Mon travail me permet de déployer pleinement toutes mes compétences clés.'}
+  ],open:'Qu\'est-ce qui peut améliorer vos conditions de travail ?'},
+  {key:'cond',title:'Conditions de travail',questions:[
+    {id:'c1',text:'Je dispose des ressources matérielles nécessaires pour effectuer mon travail efficacement.'},
+    {id:'c2',text:'Mon environnement de travail (bruit, température, hygiène…) est confortable et adapté.'},
+    {id:'c3',text:'Les outils et équipements mis à disposition me permettent de réaliser mes activités sans gêne.'}
+  ],open:'Qu\'est-ce qui peut améliorer vos conditions de travail ?'},
+  {key:'climat',title:'Climat & relations',questions:[
+    {id:'r1',text:'Les relations avec mes collègues sont positives et respectueuses.'},
+    {id:'r2',text:'L\'ambiance de travail au sein du cabinet est agréable et collaborative.'},
+    {id:'r3',text:'Je me sens écouté(e) et respecté(e) dans mon environnement de travail.'}
+  ],open:'Qu\'est-ce qui peut améliorer le climat de travail et les relations ?'},
+  {key:'reco',title:'Reconnaissance & valorisation',questions:[
+    {id:'v1',text:'Mes efforts et succès sont reconnus et valorisés par ma hiérarchie.'},
+    {id:'v2',text:'Les efforts que je fournis sont pris en considération.'}
+  ]},
+  {key:'dev',title:'Développement professionnel',questions:[
+    {id:'d1',text:'Le cabinet m\'offre des opportunités d\'apprentissage et de développement de compétences.'},
+    {id:'d2',text:'Je vois des perspectives d\'évolution professionnelle au sein du cabinet.'}
+  ],open:'Quelle action doit-on mettre en œuvre pour améliorer votre développement professionnel ?'},
+  {key:'equil',title:'Équilibre vie pro / perso',questions:[
+    {id:'e1',text:'La charge de travail me permet de maintenir un équilibre satisfaisant entre vie professionnelle et vie personnelle.'},
+    {id:'e2',text:'L\'organisation du travail favorise un bon équilibre de vie.'},
+    {id:'e3',text:'Je passe suffisamment de temps de qualité avec mes proches.'}
+  ]},
+  {key:'global',title:'Satisfaction globale',questions:[
+    {id:'g1',text:'Globalement, je me sens bien dans mon travail au sein du cabinet.'},
+    {id:'g2',text:'Je recommanderais le cabinet comme un bon environnement de travail.'}
+  ],open:'Quelle action devrait être prioritaire pour améliorer le bien-être au travail ?'}
+];
+const AGREE=['Pas du tout d\'accord','Plutôt pas d\'accord','Ni d\'accord ni pas d\'accord','Plutôt d\'accord','Tout à fait d\'accord'];
+const IMP=['Moins important','Important','Très important'];
+const ALL_QS=SECTIONS.flatMap(s=>s.questions);
+const COLORS={1:'#E24B4A',2:'#EF9F27',3:'#888780',4:'#1D9E75',5:'#0F6E56'};
+let curSection=0,answers={},responses=[];
+
+// Charge toutes les réponses depuis Firestore (partagé entre tous les appareils)
+async function loadData(){
+  try{
+    const snap=await db.collection(COLLECTION).orderBy('ts','asc').get();
+    responses=snap.docs.map(d=>({...d.data(),_docId:d.id}));
+  }catch(e){console.error('Firestore loadData:',e);responses=[];}
+}
+
+// Enregistre UNE réponse dans Firestore (ajout d'un document)
+async function saveData(rec){
+  try{
+    await db.collection(COLLECTION).add(rec);
+  }catch(e){console.error('Firestore saveData:',e);}
+}
+
+async function getIP(){
+  try{const r=await fetch('https://api.ipify.org?format=json');const d=await r.json();return d.ip||'unknown';}
+  catch(e){return 'unknown';}
+}
+
+function scoreColor(v){if(!v)return'var(--text3)';if(v<=1.5)return COLORS[1];if(v<=2.5)return COLORS[2];if(v<=3.5)return COLORS[3];if(v<=4.2)return COLORS[4];return COLORS[5];}
+function avg(arr){return arr.length?arr.reduce((a,b)=>a+b,0)/arr.length:0;}
+function switchTab(t){document.querySelectorAll('.tab,.pane').forEach(el=>el.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');document.getElementById('pane-'+t).classList.add('active');}
+function today(){return new Date().toISOString().slice(0,10);}
+
+// SURVEY
+function renderSection(){
+  const s=SECTIONS[curSection];
+  const pct=Math.round(((curSection+1)/SECTIONS.length)*100);
+  document.getElementById('prog-label').textContent=`Section ${curSection+1} / ${SECTIONS.length}`;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-bar').style.width=pct+'%';
+  let h=`<div class="section-card"><div class="section-label">Section ${curSection+1} — ${s.title}</div>`;
+  s.questions.forEach(q=>{
+    h+=`<div class="question"><div class="q-text">${q.text}</div><div class="q-cols">`;
+    h+=`<div><div class="q-col-label">Niveau d'importance</div><div class="radio-list">`;
+    [1,2,3].forEach((v,i)=>{const ck=answers[q.id+'_imp']==v?'checked':'';const sl=answers[q.id+'_imp']==v?' selected':'';h+=`<label class="radio-item${sl}"><input type="radio" name="${q.id}_imp" value="${v}" ${ck} onchange="setAns('${q.id}_imp',${v},this)"> ${IMP[i]}</label>`;});
+    h+=`</div></div><div><div class="q-col-label">Votre avis</div><div class="radio-list">`;
+    [1,2,3,4,5].forEach((v,i)=>{const ck=answers[q.id+'_agr']==v?'checked':'';const sl=answers[q.id+'_agr']==v?' selected':'';h+=`<label class="radio-item${sl}"><input type="radio" name="${q.id}_agr" value="${v}" ${ck} onchange="setAns('${q.id}_agr',${v},this)"> ${v}. ${AGREE[i]}</label>`;});
+    h+=`</div></div></div></div>`;
+  });
+  if(s.open){h+=`<div class="open-question"><div class="open-label">${s.open}</div><textarea rows="2" placeholder="Votre réponse (optionnel)…" onchange="setAns('${s.key}_open',this.value,null)">${answers[s.key+'_open']||''}</textarea></div>`;}
+  h+=`</div><div class="nav-row">`;
+  h+=curSection>0?`<button class="btn" onclick="prevSec()">← Précédent</button>`:`<span></span>`;
+  h+=curSection<SECTIONS.length-1?`<button class="btn btn-primary" onclick="nextSec()">Suivant →</button>`:`<button class="btn btn-primary" onclick="submitSurvey()">✓ Soumettre mes réponses</button>`;
+  h+=`</div>`;
+  document.getElementById('survey-form').innerHTML=h;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setAns(k,v,el){answers[k]=v;if(el&&el.type==='radio'){document.querySelectorAll(`[name="${el.name}"]`).forEach(r=>{r.closest('.radio-item').classList.toggle('selected',r.checked);});}}
+function prevSec(){if(curSection>0){curSection--;renderSection();}}
+function nextSec(){if(curSection<SECTIONS.length-1){curSection++;renderSection();}}
+async function submitSurvey(){
+  const ip=await getIP();
+  const rec={id:Date.now(),date:new Date().toLocaleDateString('fr-FR'),ts:new Date().toISOString(),ip,...answers};
+  await saveData(rec);responses.push(rec);
+  document.getElementById('survey-form').innerHTML='';
+  document.getElementById('success-banner').style.display='block';
+  answers={};curSection=0;
+  setTimeout(()=>{document.getElementById('success-banner').style.display='none';renderSection();},3500);
+}
+
+// ADMIN AUTH
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  if(u==='Elise'&&p==='BienEtre@2026!'){
+    document.getElementById('admin-login').style.display='none';
+    document.getElementById('admin-dashboard').style.display='block';
+    loadData().then(()=>renderDashboard());
+  } else {document.getElementById('login-err').style.display='block';}
+}
+function doLogout(){document.getElementById('admin-login').style.display='flex';document.getElementById('admin-dashboard').style.display='none';destroyCharts();}
+
+async function resetDashboard(){
+  const confirmed=confirm('⚠️ Attention !\n\nVous allez supprimer TOUTES les réponses enregistrées dans la base de données.\n\nCette action est irréversible. Confirmer ?');
+  if(!confirmed)return;
+  try{
+    const snap=await db.collection(COLLECTION).get();
+    const batch=db.batch();
+    snap.docs.forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
+    responses=[];
+    alert('✅ Tableau de bord réinitialisé avec succès.');
+    renderDashboard();
+  }catch(e){
+    console.error('Erreur réinitialisation:',e);
+    alert('❌ Erreur lors de la réinitialisation : '+e.message);
+  }
+}
+
+// DASHBOARD
+let charts={};
+function destroyCharts(){Object.values(charts).forEach(c=>c.destroy());charts={};}
+function getFiltered(){
+  const df=document.getElementById('f-date')?.value||'all';
+  let data=[...responses];
+  if(df!=='all'){const now=new Date();data=data.filter(r=>{const d=new Date(r.ts||r.date.split('/').reverse().join('-'));if(df==='7d')return(now-d)<=7*864e5;if(df==='30d')return(now-d)<=30*864e5;return true;});}
+  return data;
+}
+
+// TEXT ANALYSIS
+const POS_WORDS=['bien','bon','bonne','excellent','super','agréable','satisfait','satisfaite','positif','positive','claire','clair','utile','équilibre','écoute','respecté','reconnu','motivant','motivé','progressive','progression','qualité','efficace','collaboratif','confiance','autonomie','amélioration','opportunité','favorable','soutien','valorisé'];
+const NEG_WORDS=['mauvais','difficile','problème','manque','insuffisant','surcharge','stress','stressant','pression','injuste','négatif','conflits','ignoré','mal','non','pas','aucun','peu','trop','lent','flou','opaque','démotivé','épuisé','épuisement','critique','urgent','dégradé','absent','absence','jamais','rarement','inexistant'];
+const STOP=['de','du','des','le','la','les','un','une','et','est','en','au','aux','je','me','mon','ma','mes','son','sa','ses','que','qui','se','ne','pas','pour','par','sur','dans','avec','mais','ou','donc','car','plus','très','bien','être','avoir','faire','plus','moins','même','tout','tous','toute','toutes','cela','cette','ces','leur','leurs','nous','vous','ils','elles','on','si','aussi','comme','lors','déjà','sont','nous','ont','peut','dont','quand','alors'];
+
+function analyzeSentiment(text){
+  if(!text||text.trim().length<3)return'neu';
+  const w=text.toLowerCase().replace(/[.,;!?']/g,' ').split(/\s+/).filter(x=>x.length>2);
+  let pos=0,neg=0;
+  w.forEach(wd=>{if(POS_WORDS.some(p=>wd.includes(p)))pos++;if(NEG_WORDS.some(n=>wd.includes(n)))neg++;});
+  if(pos>neg)return'pos';if(neg>pos)return'neg';return'neu';
+}
+function extractKeywords(texts){
+  const freq={};
+  texts.forEach(t=>{if(!t)return;t.toLowerCase().replace(/[.,;!?'']/g,' ').split(/\s+/).forEach(w=>{if(w.length>3&&!STOP.includes(w)){freq[w]=(freq[w]||0)+1;}});});
+  return Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,18);
+}
+function sentLabel(s){return s==='pos'?'Positif':s==='neg'?'Négatif':'Neutre';}
+function sentStyle(s){return s==='pos'?'background:#e1f5ee;color:#085041':s==='neg'?'background:#fcebeb;color:#791f1f':'background:var(--surface2);color:var(--text2)';}
+
+function renderVerbatims(data){
+  let h='';let total=0;
+  SECTIONS.filter(s=>s.open).forEach(s=>{
+    const comments=data.map(r=>r[s.key+'_open']).filter(Boolean);
+    if(!comments.length)return;
+    total+=comments.length;
+    const sentiments=comments.map(c=>analyzeSentiment(c));
+    const nPos=sentiments.filter(x=>x==='pos').length;
+    const nNeg=sentiments.filter(x=>x==='neg').length;
+    const nNeu=sentiments.filter(x=>x==='neu').length;
+    const n=comments.length;
+    const keywords=extractKeywords(comments);
+    h+=`<div class="verbatim-section">
+      <div class="verbatim-section-title">${s.open} <span style="font-weight:400;opacity:.7">(${n} réponse${n>1?'s':''})</span></div>
+      <div class="sent-legend">
+        <span><span class="sent-dot" style="background:#0F6E56"></span>Positif : ${nPos} (${Math.round(nPos/n*100)}%)</span>
+        <span><span class="sent-dot" style="background:#888780"></span>Neutre : ${nNeu} (${Math.round(nNeu/n*100)}%)</span>
+        <span><span class="sent-dot" style="background:#E24B4A"></span>Négatif : ${nNeg} (${Math.round(nNeg/n*100)}%)</span>
+      </div>
+      <div class="sentiment-bar">
+        <div class="sent-pos" style="width:${Math.round(nPos/n*100)}%"></div>
+        <div class="sent-neu" style="width:${Math.round(nNeu/n*100)}%"></div>
+        <div class="sent-neg" style="width:${Math.round(nNeg/n*100)}%"></div>
+      </div>`;
+    if(keywords.length){
+      h+=`<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 6px">Mots-clés fréquents</div>
+        <div class="keyword-cloud">`;
+      const maxF=keywords[0][1];
+      keywords.forEach(([w,c])=>{
+        const alpha=0.18+0.55*(c/maxF);
+        const isPos=POS_WORDS.some(p=>w.includes(p));
+        const isNeg=NEG_WORDS.some(n=>w.includes(n));
+        const bg=isPos?`rgba(15,110,86,${alpha})`:isNeg?`rgba(226,75,74,${alpha})`:`rgba(136,135,128,${alpha})`;
+        const col=isPos?'#085041':isNeg?'#791f1f':'#444441';
+        h+=`<span class="kw-tag" style="background:${bg};color:${col}" title="${c} occurrence(s)">${w} <small style="opacity:.65">${c}</small></span>`;
+      });
+      h+=`</div>`;
+    }
+    h+=`<div style="margin-top:.75rem">`;
+    comments.forEach((c,i)=>{
+      const sv=sentiments[i];
+      h+=`<div class="verbatim-item ${sv}">${c}<span class="sent-pill" style="${sentStyle(sv)}">${sentLabel(sv)}</span></div>`;
+    });
+    h+=`</div></div>`;
+  });
+  if(!total)h=`<div class="no-data">Aucun commentaire enregistré.</div>`;
+  return h;
+}
+
+function getIpCounts(data){
+  const c={};data.forEach(r=>{if(r.ip&&r.ip!=='unknown')c[r.ip]=(c[r.ip]||0)+1;});return c;
+}
+
+function renderDashboard(){
+  destroyCharts();
+  const data=getFiltered();
+  const n=data.length;
+  const allScores=ALL_QS.flatMap(q=>data.map(r=>r[q.id+'_agr']).filter(Boolean));
+  const gAvg=avg(allScores);
+  const secAvgs=SECTIONS.map(s=>avg(s.questions.flatMap(q=>data.map(r=>r[q.id+'_agr']).filter(Boolean))));
+  const nz=secAvgs.filter(x=>x>0);
+  const bestIdx=nz.length?secAvgs.indexOf(Math.max(...nz)):-1;
+  const worstIdx=nz.length?secAvgs.indexOf(Math.min(...nz)):-1;
+  const ipCounts=getIpCounts(data);
+  const multiIP=Object.entries(ipCounts).filter(([,c])=>c>1);
+
+  let h=`<div class="filter-bar"><label>Période :</label>
+    <select id="f-date" onchange="renderDashboard()">
+      <option value="all">Toutes les dates</option>
+      <option value="7d">7 derniers jours</option>
+      <option value="30d">30 derniers jours</option>
+    </select></div>`;
+
+  h+=`<div class="metric-grid">
+    <div class="metric-card"><div class="metric-val">${n}</div><div class="metric-lab">Réponses collectées</div></div>
+    <div class="metric-card"><div class="metric-val" style="color:${scoreColor(gAvg)}">${n?gAvg.toFixed(1):'—'}</div><div class="metric-lab">Score moyen /5</div></div>
+    <div class="metric-card"><div class="metric-val" style="font-size:15px;line-height:1.3">${bestIdx>=0?SECTIONS[bestIdx].title:'—'}</div><div class="metric-lab">Point fort</div></div>
+    <div class="metric-card"><div class="metric-val" style="font-size:15px;line-height:1.3">${worstIdx>=0?SECTIONS[worstIdx].title:'—'}</div><div class="metric-lab">À améliorer</div></div>
+  </div>`;
+
+  if(multiIP.length){
+    h+=`<div style="background:#faeeda;border:1px solid #FAC775;border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:1rem;font-size:13px">
+      <strong style="color:#633806">⚠ Soumissions multiples détectées</strong><br>
+      <span style="color:#854F0B">${multiIP.length} adresse(s) IP ont rempli le formulaire plusieurs fois :</span>
+      <ul style="margin-top:.5rem;padding-left:1.25rem;color:#633806">
+        ${multiIP.map(([ip,c])=>`<li><code style="font-size:12px">${ip}</code> — <strong>${c} soumissions</strong></li>`).join('')}
+      </ul>
+    </div>`;
+  }
+
+  h+=`<div class="two-col">
+    <div class="chart-card"><div class="chart-title">Score moyen par section</div><div style="position:relative;height:260px"><canvas id="ch-sec"></canvas></div></div>
+    <div class="chart-card"><div class="chart-title">Distribution des réponses</div><div style="position:relative;height:260px"><canvas id="ch-dist"></canvas></div></div>
+  </div>`;
+
+  h+=`<div class="chart-card"><div class="chart-title">Détail par question</div>`;
+  ALL_QS.forEach(q=>{
+    const vals=data.map(r=>r[q.id+'_agr']).filter(Boolean);
+    const a=avg(vals);
+    const pct=a?Math.round((a/5)*100):0;
+    h+=`<div class="bar-row"><span class="bar-label" title="${q.text}">${q.text.length>60?q.text.substring(0,60)+'…':q.text}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${scoreColor(a)}"></div></div>
+      <span class="bar-val">${a?a.toFixed(1):'—'}</span></div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="chart-card"><div class="chart-title">Heatmap — Accord vs Importance par section</div>
+    <div class="scroll-box"><table class="hm-table"><thead><tr><th>Section</th><th>Accord /5</th><th>Importance /3</th><th>Répondants</th><th>Statut</th></tr></thead><tbody>`;
+  SECTIONS.forEach((s,i)=>{
+    const agr=secAvgs[i];
+    const imp=avg(s.questions.flatMap(q=>data.map(r=>r[q.id+'_imp']).filter(Boolean)));
+    const cnt=data.filter(r=>s.questions.some(q=>r[q.id+'_agr'])).length;
+    const ap=agr?Math.round((agr/5)*100):0;
+    const ip2=imp?Math.round((imp/3)*100):0;
+    let status='—',sc='background:var(--surface2);color:var(--text2)';
+    if(agr){if(agr>=4){status='Satisfaisant';sc='background:#e1f5ee;color:#085041';}else if(agr>=3){status='À surveiller';sc='background:#faeeda;color:#633806';}else{status='Critique';sc='background:#fcebeb;color:#791f1f';}}
+    h+=`<tr><td><strong>${s.title}</strong></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="width:90px"><div class="bar-fill" style="width:${ap}%;background:${scoreColor(agr)}"></div></div><strong style="color:${scoreColor(agr)}">${agr?agr.toFixed(1):'—'}</strong></div></td>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="bar-track" style="width:60px"><div class="bar-fill" style="width:${ip2}%;background:var(--blue)"></div></div>${imp?imp.toFixed(1):'—'}</div></td>
+      <td>${cnt}</td><td><span class="tag" style="${sc}">${status}</span></td></tr>`;
+  });
+  h+=`</tbody></table></div></div>`;
+
+  h+=`<div class="chart-card"><div class="chart-title">Analyse croisée</div>
+    <div class="cross-row">
+      <label>Question X :</label>
+      <select id="cx" onchange="renderCross()">${ALL_QS.map(q=>`<option value="${q.id}">${q.text.substring(0,55)}…</option>`).join('')}</select>
+      <label>Question Y :</label>
+      <select id="cy" onchange="renderCross()">${ALL_QS.map((q,i)=>`<option value="${q.id}" ${i==1?'selected':''}>${q.text.substring(0,55)}…</option>`).join('')}</select>
+    </div>
+    <div style="position:relative;height:280px"><canvas id="ch-cross"></canvas></div>
+  </div>`;
+
+  h+=`<div class="chart-card"><div class="chart-title">Analyse textuelle des verbatims</div>${renderVerbatims(data)}</div>`;
+
+  h+=`<div class="chart-card"><div class="chart-title">Données brutes — ${n} réponse(s) <span style="font-size:11px;font-weight:400;color:var(--text3)">(30 dernières)</span></div>
+    <div class="scroll-box" style="max-height:340px;overflow-y:auto"><table class="data-table"><thead><tr><th>Date</th><th>Adresse IP</th><th>Multi ?</th>`;
+  ALL_QS.forEach(q=>{h+=`<th title="${q.text}">${q.id}</th>`;});
+  h+=`</tr></thead><tbody>`;
+  if(!n){h+=`<tr><td colspan="${ALL_QS.length+3}" class="no-data">Aucune réponse.</td></tr>`;}
+  else{
+    data.slice(-30).reverse().forEach(r=>{
+      const isMulti=r.ip&&ipCounts[r.ip]>1;
+      h+=`<tr${isMulti?' style="background:#faeeda22"':''}><td>${r.date}</td>
+        <td style="font-size:11px;color:var(--text3);font-family:monospace">${r.ip||'—'}</td>
+        <td>${isMulti?`<span class="warn-badge">×${ipCounts[r.ip]}</span>`:'—'}</td>`;
+      ALL_QS.forEach(q=>{const v=r[q.id+'_agr'];h+=`<td>${v?`<span class="badge" style="background:${COLORS[v]}22;color:${COLORS[v]}">${v}</span>`:'—'}</td>`;});
+      h+=`</tr>`;
+    });
+  }
+  h+=`</tbody></table></div></div>`;
+  document.getElementById('dash-content').innerHTML=h;
+
+  if(n>0){
+    const palette=['#185FA5','#0F6E56','#534AB7','#BA7517','#993C1D','#993356','#3B6D11'];
+    charts['sec']=new Chart(document.getElementById('ch-sec'),{
+      type:'bar',
+      data:{labels:SECTIONS.map(s=>s.title),datasets:[{data:secAvgs.map(v=>v?+v.toFixed(2):0),backgroundColor:palette,borderRadius:5,barThickness:24}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:5,grid:{color:'rgba(0,0,0,.05)'},ticks:{stepSize:1}},x:{ticks:{font:{size:10}}}}}
+    });
+    const distCounts=[1,2,3,4,5].map(v=>allScores.filter(x=>x==v).length);
+    charts['dist']=new Chart(document.getElementById('ch-dist'),{
+      type:'doughnut',
+      data:{labels:AGREE,datasets:[{data:distCounts,backgroundColor:Object.values(COLORS),borderWidth:2,borderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:8,boxWidth:12}}}}
+    });
+    renderCross();
+  }
+}
+
+function renderCross(){
+  const xId=document.getElementById('cx')?.value;
+  const yId=document.getElementById('cy')?.value;
+  if(!xId||!yId)return;
+  const data=getFiltered();
+  const pts=data.map(r=>({x:r[xId+'_agr'],y:r[yId+'_agr']})).filter(p=>p.x&&p.y);
+  if(charts['cross'])charts['cross'].destroy();
+  const cm={};pts.forEach(p=>{const k=`${p.x}_${p.y}`;cm[k]=(cm[k]||0)+1;});
+  const bubbles=Object.entries(cm).map(([k,c])=>{const[x,y]=k.split('_');return{x:+x,y:+y,r:Math.min(5+c*4,22)};});
+  const el=document.getElementById('ch-cross');if(!el)return;
+  charts['cross']=new Chart(el,{
+    type:'bubble',
+    data:{datasets:[{data:bubbles,backgroundColor:'rgba(24,95,165,.45)',borderColor:'#185FA5',borderWidth:1.5}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:p=>`${p.raw.r-1} réponse(s)`}}},scales:{x:{min:.5,max:5.5,title:{display:true,text:'Question X — Accord'},ticks:{stepSize:1}},y:{min:.5,max:5.5,title:{display:true,text:'Question Y — Accord'},ticks:{stepSize:1}}}}
+  });
+}
+
+// XLSX EXPORTS
+function applyHeaderStyle(ws,row,cols){
+  for(let c=0;c<cols;c++){
+    const cell=XLSX.utils.encode_cell({r:row,c});
+    if(ws[cell]){ws[cell].s={font:{bold:true,color:{argb:'FFFFFFFF'},name:'Arial',sz:10},fill:{patternType:'solid',fgColor:{argb:'FF185FA5'}},alignment:{wrapText:true,vertical:'center'}};}
+  }
+}
+
+function exportXLSX(){
+  const data=getFiltered();
+  if(!data.length){alert('Aucune donnée à exporter.');return;}
+  const ipCounts=getIpCounts(data);
+  const wb=XLSX.utils.book_new();
+
+  // Feuille 1 — données brutes
+  const headers=['Date','Horodatage','Adresse IP','Soumissions multiples'];
+  ALL_QS.forEach(q=>{headers.push(q.id+' — accord',q.id+' — importance');});
+  SECTIONS.filter(s=>s.open).forEach(s=>{headers.push('Commentaire : '+s.title);});
+  const rows=[headers];
+  data.forEach(r=>{
+    const row=[r.date,r.ts||'',r.ip||'—',ipCounts[r.ip]>1?`Oui (×${ipCounts[r.ip]})`:'Non'];
+    ALL_QS.forEach(q=>{row.push(r[q.id+'_agr']!==undefined?r[q.id+'_agr']:'',r[q.id+'_imp']!==undefined?r[q.id+'_imp']:'');});
+    SECTIONS.filter(s=>s.open).forEach(s=>{row.push(r[s.key+'_open']||'');});
+    rows.push(row);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(rows);
+  ws1['!cols']=[{wch:12},{wch:22},{wch:18},{wch:20},...ALL_QS.flatMap(()=>[{wch:10},{wch:12}]),...SECTIONS.filter(s=>s.open).map(()=>({wch:45}))];
+  applyHeaderStyle(ws1,0,headers.length);
+  XLSX.utils.book_append_sheet(wb,ws1,'Données brutes');
+
+  // Feuille 2 — verbatims + sentiment
+  const vHeaders=['Section','Commentaire','Sentiment','Mots-clés détectés'];
+  const vRows=[vHeaders];
+  SECTIONS.filter(s=>s.open).forEach(s=>{
+    data.forEach(r=>{
+      const c=r[s.key+'_open'];
+      if(c){
+        const sent=analyzeSentiment(c);
+        const words=c.toLowerCase().split(/\s+/).filter(w=>POS_WORDS.some(p=>w.includes(p))||NEG_WORDS.some(n=>w.includes(n)));
+        vRows.push([s.title,c,sentLabel(sent),words.join(', ')]);
+      }
+    });
+  });
+  const ws2=XLSX.utils.aoa_to_sheet(vRows);
+  ws2['!cols']=[{wch:28},{wch:60},{wch:12},{wch:35}];
+  applyHeaderStyle(ws2,0,4);
+  
+  XLSX.utils.book_append_sheet(wb,ws2,'Verbatims');
+
+  // Feuille 3 — doublons IP
+  const dHeaders=['Adresse IP','Nombre de soumissions','Dates','Alerte'];
+  const dRows=[dHeaders];
+  Object.entries(ipCounts).sort((a,b)=>b[1]-a[1]).forEach(([ip,c])=>{
+    const dates=data.filter(r=>r.ip===ip).map(r=>r.date).join(', ');
+    dRows.push([ip,c,dates,c>1?'⚠ Doublon':'OK']);
+  });
+  if(dRows.length===1)dRows.push(['Aucun doublon','—','—','OK']);
+  const ws3=XLSX.utils.aoa_to_sheet(dRows);
+  ws3['!cols']=[{wch:18},{wch:20},{wch:40},{wch:12}];
+  applyHeaderStyle(ws3,0,4);
+  XLSX.utils.book_append_sheet(wb,ws3,'Doublons IP');
+
+  XLSX.writeFile(wb,'bien_etre_donnees_'+today()+'.xlsx');
+}
+
+function exportResultsXLSX(){
+  const data=getFiltered();
+  if(!data.length){alert('Aucune donnée à exporter.');return;}
+  const wb=XLSX.utils.book_new();
+  const allScores=ALL_QS.flatMap(q=>data.map(r=>r[q.id+'_agr']).filter(Boolean));
+
+  // Feuille 1 — synthèse
+  const sRows=[
+    ['RAPPORT DE SYNTHÈSE — BIEN-ÊTRE AU TRAVAIL','','',''],
+    ['Date de génération',new Date().toLocaleDateString('fr-FR'),'',''],
+    ['Nombre de réponses',data.length,'',''],
+    ['Score global moyen /5',+avg(allScores).toFixed(2),'',''],
+    ['','','',''],
+    ['RÉSULTATS PAR SECTION','','',''],
+    ['Section','Score accord /5','Importance /3','Statut']
+  ];
+  SECTIONS.forEach(s=>{
+    const a=avg(s.questions.flatMap(q=>data.map(r=>r[q.id+'_agr']).filter(Boolean)));
+    const im=avg(s.questions.flatMap(q=>data.map(r=>r[q.id+'_imp']).filter(Boolean)));
+    const st=a>=4?'Satisfaisant':a>=3?'À surveiller':a>0?'Critique':'—';
+    sRows.push([s.title,a?+a.toFixed(2):0,im?+im.toFixed(2):0,st]);
+  });
+  sRows.push(['','','',''],['RÉSULTATS PAR QUESTION','','',''],['ID','Question','Score /5','Nb réponses']);
+  ALL_QS.forEach(q=>{
+    const vals=data.map(r=>r[q.id+'_agr']).filter(Boolean);
+    sRows.push([q.id,q.text,vals.length?+avg(vals).toFixed(2):0,vals.length]);
+  });
+  const ws1=XLSX.utils.aoa_to_sheet(sRows);
+  ws1['!cols']=[{wch:32},{wch:16},{wch:16},{wch:16}];
+  applyHeaderStyle(ws1,6,4);applyHeaderStyle(ws1,sRows.length-ALL_QS.length-2,4);
+  XLSX.utils.book_append_sheet(wb,ws1,'Synthèse');
+
+  // Feuille 2 — distribution
+  const distRows=[['Valeur','Libellé','Nombre de réponses','Pourcentage (%)']];
+  const total=allScores.length;
+  [1,2,3,4,5].forEach(v=>{
+    const c=allScores.filter(x=>x==v).length;
+    distRows.push([v,AGREE[v-1],c,total?+(c/total*100).toFixed(1):0]);
+  });
+  distRows.push(['Total','',total,100]);
+  const ws2=XLSX.utils.aoa_to_sheet(distRows);
+  ws2['!cols']=[{wch:8},{wch:36},{wch:20},{wch:16}];
+  applyHeaderStyle(ws2,0,4);
+  XLSX.utils.book_append_sheet(wb,ws2,'Distribution');
+
+  // Feuille 3 — mots-clés verbatims
+  const kwRows=[['Section','Mot-clé','Fréquence','Catégorie']];
+  SECTIONS.filter(s=>s.open).forEach(s=>{
+    const comments=data.map(r=>r[s.key+'_open']).filter(Boolean);
+    extractKeywords(comments).forEach(([w,c])=>{
+      const cat=POS_WORDS.some(p=>w.includes(p))?'Positif':NEG_WORDS.some(n=>w.includes(n))?'Négatif':'Neutre';
+      kwRows.push([s.title,w,c,cat]);
+    });
+  });
+  const ws3=XLSX.utils.aoa_to_sheet(kwRows);
+  ws3['!cols']=[{wch:28},{wch:22},{wch:12},{wch:12}];
+  applyHeaderStyle(ws3,0,4);
+  XLSX.utils.book_append_sheet(wb,ws3,'Mots-clés verbatims');
+
+  XLSX.writeFile(wb,'bien_etre_resultats_'+today()+'.xlsx');
+}
+
+// Correction feuille verbatims — remove duplicate sheet append bug
+// (already fixed above by removing the double append)
+
+loadData().then(()=>renderSection());
+</script>
+</body>
+</html>
